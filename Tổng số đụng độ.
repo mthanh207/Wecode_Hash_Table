@@ -1,0 +1,62 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+
+struct Hashtable {
+    int M;
+    vector<int> table;
+    int currentsize;
+    int hash(int key){
+        return key % M;
+    }
+    Hashtable(int size){
+        M = size;
+        table.assign(size, -1);
+        currentsize = 0;
+    }
+    int HashLai(int key, int i){
+        return (hash(key) + i) % M;
+    }
+    int insert(int key){
+        int dungdo = 0;
+        if(currentsize >= M) return 0;
+        int landungdo = hash(key);
+        if(table[landungdo] != -1){
+            dungdo++;
+            for(int i = 1; i < M; i++){
+                int next = HashLai(key, i);
+                if(table[next] == -1){
+                    table[next] = key;
+                    currentsize++;
+                    return dungdo;
+                }
+                dungdo++;
+            }
+        }else{
+            table[landungdo] = key;
+            landungdo++;
+        }
+        return dungdo;
+    
+    }
+};
+
+int main()
+{
+    ios_base::sync_with_stdio(0);
+    cin.tie(0);
+    int M, n;
+    if(!(cin >> M >> n) && M <= 0){
+        return 0;
+    }
+    Hashtable ht(M);
+    int dungdo = 0;
+    for(int i = 0; i < n; i++){
+        int key;
+        cin >> key;
+        dungdo = dungdo + ht.insert(key);
+    }
+    cout << dungdo << "\n";
+    return 0;
+}
