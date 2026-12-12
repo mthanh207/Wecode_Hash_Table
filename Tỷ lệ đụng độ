@@ -1,0 +1,64 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+
+struct Hashtable {
+    int M;
+    vector<int> table;
+    vector<int> collision;
+    int currentsize;
+    int hash(int key){
+        return key % M;
+    }
+    Hashtable(int size){
+        M = size;
+        table.assign(M, -1);
+        collision.assign(M, 0);
+        currentsize = 0;
+    }
+    int HashLai(int key, int i){
+        return (hash(key) + i) % M;
+    }
+    void insert(int key){
+        int diachi = hash(key);
+        for(int i = 0; i < M; i++){
+            diachi = HashLai(key, i);
+            if(table[diachi] == -1){
+                table[diachi] = key;
+                currentsize++;
+                return;
+            }
+            collision[diachi]++;
+        }
+    
+    }
+};
+
+int main()
+{
+    ios_base::sync_with_stdio(0);
+    cin.tie(0);
+    int M, n;
+    if(!(cin >> n >> M) && M <= 0){
+        return 0;
+    }
+    Hashtable ht(M);
+    for(int i = 0; i < n; i++){
+        int key;
+        cin >> key;
+        ht.insert(key);
+    }
+    int lonnhat = 0;
+    for(int i = 0; i < n; i++){
+        if(ht.collision[i] > lonnhat){
+            lonnhat = ht.collision[i];
+        }
+    }
+    for(int i = 0; i < M; i++){
+        if(ht.collision[i] == lonnhat && lonnhat > 0){
+            cout << i << " ";
+        }
+    }
+    return 0;
+}
