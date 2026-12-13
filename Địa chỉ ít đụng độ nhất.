@@ -1,0 +1,130 @@
+#include <iostream>
+#include <climits>
+#include <vector>
+
+using namespace std;
+
+struct Node {
+
+int key;
+
+Node* next;
+
+};
+
+struct HASHTABLE {
+
+int n;
+
+int M;
+
+vector<Node*> table;
+
+};
+
+int hashKey(int x, int M) {
+
+return x % M;
+
+}
+
+
+Node* CreateNode(int x) {
+    Node* p = new Node;
+    p->key = x;
+    p->next = NULL;
+    return p;
+}
+
+// Sua lai them
+
+void AddHead(Node*& head, Node* p){
+    if (head == NULL) {
+        head = p;
+    } else {
+        p->next = head;
+        head = p;
+    }
+}
+void add(HASHTABLE &H, int x) {
+
+int h = hashKey(x, H.M);
+AddHead(H.table[h], CreateNode(x));
+Node* p = H.table[h];
+
+while (p != NULL) {
+
+if (p->key == x)
+
+return;
+
+p = p->next;
+}
+}
+int dem(Node* a) {
+
+int n = 0;
+
+Node* p = a;
+
+while (p != NULL) {
+
+n++;
+
+p = p->next;
+
+}
+
+return n;
+
+}
+
+void xuly(HASHTABLE&H) {
+    int minDD = INT_MAX;
+    for (int i = 0; i < H.M; i++) {
+        int so_ptu = dem(H.table[i]);
+        if (so_ptu >= 2) {
+            int dungdo = so_ptu - 1;
+            if (dungdo < minDD) {
+                minDD = dungdo;
+            }
+        }
+    }
+    if (minDD == INT_MAX)
+        return;
+    bool first = true;
+    for (int i = 0; i < H.M; i++) {
+        int so_ptu = dem(H.table[i]);
+        if (so_ptu >= 2 && so_ptu - 1 == minDD) {
+            if (!first)
+                cout << " ";
+            cout << i;
+            first = false;
+        }
+    }
+
+}
+
+int main() {
+
+HASHTABLE H;
+
+cin >> H.n >> H.M;
+
+H.table.assign(H.M, nullptr);
+
+for (int i = 0; i < H.n; i++) {
+
+int x;
+
+cin >> x;
+
+add(H, x);
+
+}
+
+xuly(H); // Tu xem va xu ly ham nay la gi? ham xu ly de tim ra noi co dia chi dung do it nhat
+
+return 0;
+
+}
