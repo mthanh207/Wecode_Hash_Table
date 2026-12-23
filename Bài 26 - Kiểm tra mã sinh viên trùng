@@ -1,0 +1,77 @@
+
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+const int HSIZE = 200003;
+
+struct Node {
+    string key;
+    int cnt;
+    Node* next;
+};
+
+Node* table[HSIZE];
+vector<Node*> order;
+
+int hashKey(const string& s) {
+    int h = 0;
+    for (char c : s) {
+        h = (h * 131 + (int)c) % HSIZE;
+    }
+    return h;
+}
+
+// Implement duplicate detection with your own hash table.
+// void add(const string& s);                       // insert s, or increment its count if present;
+//                                                  // record first-appearance order in `order`
+// void findDuplicates(const vector<string>& ids);  // count all ids, then print each id with count >= 2
+//                                                  // once, in first-appearance order; print "NONE" if none
+void add(const string& s){
+    int h = hashKey(s);
+    Node*p = table[h];
+    while(p != nullptr){
+        if(p->key == s){
+            p->cnt++;
+            return;
+        }
+        p = p->next;
+    }
+    Node* q = new Node;
+    q->key = s;
+    q->cnt = 1;
+    q->next = table[h];
+    table[h] = q;
+    order.push_back(q);
+}
+
+void findDuplicates(const vector<string>& ids){
+    for(const string& s: ids){
+        add(s);
+    }
+    bool found = false;
+    for(Node* p: order){
+        if(p->cnt >= 2){
+           cout << p->key << "\n";
+           found = true;
+        }
+    }
+    if(!found){
+        cout << "NONE\n";
+    }
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n;
+    cin >> n;
+    vector<string> ids(n);
+    for (int i = 0; i < n; i++) cin >> ids[i];
+
+    findDuplicates(ids);
+
+    return 0;
+}
